@@ -1,4 +1,4 @@
-<h1 align="center">KT-Link</h1>
+<h1 align="center">OpenKT Display</h1>
 <p align="center"><strong>A pocket dashboard for Kunteng e-bike controllers.</strong><br>
 One ESP32 hosts the entire interface. Open it on your phone, even without internet.</p>
 
@@ -13,7 +13,8 @@ One ESP32 hosts the entire interface. Open it on your phone, even without intern
   <a href="README.ru.md">По-русски</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#inside-a-frame">Inside a frame</a> ·
-  <a href="#development">Development</a>
+  <a href="#development">Development</a> ·
+  <a href="https://github.com/gr3ams/openkt">OpenKT</a>
 </p>
 
 <p align="center">
@@ -23,16 +24,23 @@ One ESP32 hosts the entire interface. Open it on your phone, even without intern
 </p>
 <p align="center"><sub>Demo and idle views from browser tests. The v0.1.0 interface is in Russian and uses the original KT Display name.</sub></p>
 
-KT-Link started with a snow drift trike, a 1,500 W hub motor and two broken displays. The LCD8 went dark after a voltage spike. The LCD3 still lit up for about three seconds. Could we catch a frame in that window?
+OpenKT Display started with a snow drift trike, a 1,500 W hub motor and two broken displays. The LCD8 went dark after a voltage spike. The LCD3 still lit up for about three seconds. Could we catch a frame in that window?
 
 The first build puts a dashboard and a UART recorder on one board. You can try the interface over USB power, inspect individual bytes and save a short capture for later.
 
 > [!IMPORTANT]
-> **Bench prototype · receive only.** The firmware builds and the decoder and browser tests pass. Communication with the target **KT48ZWSRKT-SJT02L** is still unverified. KT-Link sends no display requests or motor commands. A controller that waits for a display request may stay silent.
+> **Bench prototype · receive only.** The firmware builds and the decoder and browser tests pass. Communication with the target **KT48ZWSRKT-SJT02L** is still unverified. OpenKT Display sends no display requests or motor commands. A controller that waits for a display request may stay silent.
+
+**Where does the code run?** OpenKT Display runs on the ESP32 and leaves the original KT firmware in place. [OpenKT](https://github.com/gr3ams/openkt) is the companion repository for controller research and a possible future firmware project.
 
 ## Quick start
 
 Use a classic **ESP32-WROOM-32 DevKit** with 4 MB flash, a USB data cable and [PlatformIO](https://platformio.org/). Leave the KT harness disconnected. Uploading replaces the application on the board.
+
+```sh
+git clone https://github.com/gr3ams/openkt-display.git
+cd openkt-display
+```
 
 1. In the project root, create a local `src/config.h` with a unique Wi-Fi password. If the file exists, change its password before sharing a build. Keep the header, firmware images and flash backups out of Git.
 
@@ -120,4 +128,4 @@ python3 tools/trace.py tests/sample.csv
 
 [OSKD](https://github.com/dkomeza/oskd) · [Open Source KT Display wiki](https://github.com/dkomeza/open-source-kt-display/wiki/Communication-protocol) · [Electrotransport discussion](https://electrotransport.ru/index.php?topic=58478.0)
 
-KT-Link is an independent project. The decoder implements working hypotheses from community research and keeps the raw bytes available for comparison.
+OpenKT Display is an independent project. The decoder implements working hypotheses from community research and keeps the raw bytes available for comparison.
