@@ -58,10 +58,12 @@ void status(){
   snprintf(b,sizeof b,
    "{\"sim\":%d,\"ready\":%d,\"ok\":%d,\"up\":%lu,\"age\":%lu,\"ms\":%u,"
    "\"err\":%u,\"brake\":%d,\"power\":%u,\"bars\":%u,\"sum\":%u,"
+   "\"zeros\":%lu,\"bytes41\":%lu,"
    "\"total\":%lu,\"good\":%lu,\"bad\":%lu,\"cut\":%lu,\"flash\":%lu,\"heap\":%lu,"
    "\"hex\":\"%s\",\"raw\":\"%s\",\"ssid\":\"%s\",\"run\":%lu}",
    sim,ready,d.fresh(now),(unsigned long)now,(unsigned long)(now-d.last),d.period(),
    d.frame[5],!!(d.frame[7]&32),d.frame[8],d.frame[1],d.variant,
+   (unsigned long)d.zeros,(unsigned long)d.bytes41,
    (unsigned long)d.total,(unsigned long)d.good,(unsigned long)d.bad,(unsigned long)d.truncated,
    (unsigned long)ESP.getFlashChipSize(),(unsigned long)ESP.getFreeHeap(),
    hex,raw,ssid,(unsigned long)runId);
@@ -92,7 +94,7 @@ void setup(){
   snprintf(ssid,sizeof ssid,"KT-Display-%04X",(unsigned)(ESP.getEfuseMac()>>32)&65535u);
   bool ap=WiFi.softAP(ssid,KT_PASSWORD,6,0,2);
   runId=esp_random();
-  Serial.printf("\nKT Display 0.1.0 / ESP32 / flash=%u / heap=%u\n",ESP.getFlashChipSize(),ESP.getFreeHeap());
+  Serial.printf("\nKT Display 0.1.1-dev / ESP32 / flash=%u / heap=%u\n",ESP.getFlashChipSize(),ESP.getFreeHeap());
   Serial.printf("RX16 9600 8N1: %s / TX OFF / AP: %s / %s / http://%s/\n",ready?"ready":"failed",ap?"ready":"failed",ssid,WiFi.softAPIP().toString().c_str());
   web.on("/",HTTP_GET,[]{web.send_P(200,"text/html; charset=utf-8",PAGE);});
   web.on("/data",HTTP_GET,status);

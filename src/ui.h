@@ -24,7 +24,7 @@ footer{padding-top:16px;color:#99a5ad}a{display:block}input{width:112px;backgrou
 [hidden]{display:none!important}@media(max-width:365px){main{padding:14px 10px}section,details{padding:13px}.stats b{font-size:17px}small{font-size:11px}}
 </style>
 <main>
-<header><b><svg width="26" height="19" viewBox="0 0 26 19" fill="#c4ff63"><path d="M0 19L8 0h6L6 19zm10 0L18 0h8l-9 9 2 10z"/></svg>KT <strong>Display</strong></b><small id="id">ESP32 / 0.1.0</small></header>
+<header><b><svg width="26" height="19" viewBox="0 0 26 19" fill="#c4ff63"><path d="M0 19L8 0h6L6 19zm10 0L18 0h8l-9 9 2 10z"/></svg>KT <strong>Display</strong></b><small id="id">ESP32 / 0.1.1-dev</small></header>
 <nav><button id="real" aria-pressed="true">Приём UART</button><button id="test" aria-pressed="false">Демо</button></nav>
 <section id="hero">
 <div class="row"><div id="state" class="wait" role="status">Подключение</div><small id="age">—</small></div>
@@ -39,15 +39,15 @@ footer{padding-top:16px;color:#99a5ad}a{display:block}input{width:112px;backgrou
 <div class="stats" style="border:0;margin-bottom:12px"><div><span>Байт</span><b id="total">—</b></div><div><span>Принято</span><b id="good">—</b></div><div><span>Сбой XOR</span><b id="bad">—</b></div></div>
 <div class="row"><small>Последний кадр</small><small id="check"></small></div>
 <code id="hex">—</code>
-<div id="log"><small>Последние 24 байта RX</small><code id="raw">—</code><a href="/rx.csv" download="KT-RX.csv">Скачать журнал RX · CSV</a></div>
+<div id="log"><p class="mono" id="counts"></p><small>Последние 24 байта RX</small><code id="raw">—</code><a href="/rx.csv" download="KT-RX.csv">Скачать журнал RX · CSV</a></div>
 <div id="lab" hidden style="padding:10px;border-radius:9px">Тестовые кадры в журнал RX не попадают.</div>
 </section>
 <details><summary>Калибровка скорости</summary>
 <p>Укажи путь трайка за один период сигнала с учётом цепной передачи. До калибровки скорость скрыта. Демо использует 2000 мм.</p><br>
 <div class="row"><label for="roll">мм за период</label><input id="roll" inputmode="numeric" type="number" min="1" max="20000" step="1" placeholder="—"><button id="save">ОК</button></div>
 <p id="saved">Значение хранится в браузере.</p></details>
-<details><summary>Диагностика <small id="heap"></small></summary><p class="mono" id="more"></p><p>Поля B1 и B8 показаны без пересчёта в вольты и ватты. Тайм-аут в 1 с скрывает показания. Управление приводом отсутствует.</p></details>
-<footer class="row mono"><span>KT / 0.1.0</span><span id="up">ESP32 WROOM</span></footer>
+<details><summary>Диагностика <small id="heap"></small></summary><p class="mono" id="more"></p><p>Сбой XOR учитывается только для полных кандидатов. Ноль сбоев не подтверждает связь. Обрывы считаются при паузе свыше 40 мс внутри кандидата. Поля B1 и B8 показаны без пересчёта в вольты и ватты. Тайм-аут в 1 с скрывает показания. Управление приводом отсутствует.</p></details>
+<footer class="row mono"><span>KT / 0.1.1-dev</span><span id="up">ESP32 WROOM</span></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id),put=(k,v)=>$(k).textContent=v,empty='—';
@@ -65,7 +65,7 @@ function select(mode){
  $('test').setAttribute('aria-pressed',String(sim));$('real').setAttribute('aria-pressed',String(!sim));
  $('actions').hidden=$('lab').hidden=!sim;$('log').hidden=sim;
  put('source',sim?'Симулятор':'UART2 · RX16');
- for(const k of ['hex','raw','total','good','bad','check','up','heap'])put(k,empty);
+ for(const k of ['counts','hex','raw','total','good','bad','check','up','heap'])put(k,empty);
  lost('Подключение','Ожидание данных платы.');poll()
 }
 $('real').onclick=()=>select(false);$('test').onclick=()=>select(true);
@@ -84,10 +84,15 @@ function draw(d){
  put('id',d.ssid);put('up',Math.floor(d.up/1000)+' с · '+d.flash/1048576+' МБ');
  put('heap',Math.round(d.heap/1024)+' КБ свободно');
  for(const k of ['total','good','bad','hex','raw'])put(k,d[k]|| (typeof d[k]==='number'?0:empty));
+ put('counts',!sim&&d.zeros!=null&&d.bytes41!=null?
+  'С запуска · 0x00: '+d.zeros+' · 0x41: '+d.bytes41+' · Обрывы: '+d.cut:'');
  put('check',d.good?(d.sum?'XOR без B0':'XOR с B0'):'');
  if(!d.ok){
   if(!sim&&!d.ready)return lost('Ошибка UART','Перезапусти плату и проверь вывод через USB.')
   if(d.good&&d.age>=1000)return lost('Связь потеряна','Больше секунды без корректного кадра. Внизу остался последний принятый пакет.')
+  if(!sim&&d.total&&!d.good)return lost('Нет телеметрии',d.bytes41===0?
+   'Байты поступили, но среди них нет 0x41. Декодер не нашёл начала кадра.':
+   'Ни один кадр не прошёл проверку. Сохрани журнал RX для анализа.')
   return lost(d.total?'Поиск кадров':'Ожидание KT',d.total?'Ждём два кадра одного формата. Сырые байты доступны в CSV.':'Без дисплея KT может молчать. Для проверки панели нажми «Демо».')
  }
  put('state',sim?'ДЕМО · симуляция':'Приём KT');$('state').className='';

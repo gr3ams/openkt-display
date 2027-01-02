@@ -16,7 +16,10 @@ int main(){
  b[6]^=0x41;send(b);send(b);assert(r.fresh(t)&&r.variant==0);
  b[6]^=0x41;send(b);assert(!r.fresh(t));
  uint8_t wiki[]={65,16,0,0,139,0,164,2,13,0,0,0};
- send(wiki);assert(r.good==7);
+ // The published example disagrees with both checksum rules.
+ assert(kt::sum(wiki,12)==0x71);
+ auto rejected=r.bad;
+ send(wiki);assert(r.good==7 && r.bad==rejected+1);
  t=UINT32_MAX-16;send(b);send(b);assert(r.fresh(t));t+=1000;assert(!r.fresh(t));
  for(int i=0;i<8;i++){kt::demoFrame(b,i*2400);send(b);send(b);assert(r.fresh(t));}
  puts("OK: 2 checksums, lock, bad checksum, header recovery, pauses, expiry, wraparound, demo");

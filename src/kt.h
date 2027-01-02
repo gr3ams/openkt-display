@@ -10,6 +10,7 @@ inline uint8_t sum(const uint8_t* b, size_t n) {
 }
 struct Rx {
   uint8_t buf[12]={}, frame[12]={}, used=0, variant=0;
+  uint32_t zeros=0, bytes41=0;
   uint32_t total=0, good=0, bad=0, truncated=0, last=0, previous=0;
   bool locked=false;
   bool fresh(uint32_t now) const {return locked && now-last<1000;}
@@ -19,6 +20,8 @@ struct Rx {
   }
   bool push(uint8_t v,uint32_t now) {
     tick(now); previous=now; ++total;
+    if(v==0) ++zeros;
+    if(v==0x41) ++bytes41;
     if(!used && v!=0x41) return false;
     buf[used++]=v;
     if(used<12) return false;
